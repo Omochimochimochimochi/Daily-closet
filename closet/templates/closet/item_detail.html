@@ -5,7 +5,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 
 <style>
     .detail-container {
@@ -66,30 +66,28 @@
         color: #555;
     }
 
+    .add-to-cart-btn {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        min-height: 52px;
+        padding: 10px 12px;
+        background-color: #6c7b94;
+        color: white;
+        border: 2px solid #555;
+        border-radius: 8px;
+        text-align: center;
+        font-size: 16px;
+        font-weight: bold;
+        line-height: 1.4;
+        box-sizing: border-box;
+        cursor: pointer;
+    }
 
-.add-to-cart-btn {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    min-height: 52px;
-    padding: 10px 12px;
-    background-color: #6c7b94;
-    color: white;
-    border: 2px solid #555;
-    border-radius: 8px;
-    text-align: center;
-    font-size: 16px;
-    font-weight: bold;
-    line-height: 1.4;
-    box-sizing: border-box;
-    cursor: pointer;
-}
-
-.add-to-cart-btn:hover {
-    background-color: #596980;
-}
-
+    .add-to-cart-btn:hover {
+        background-color: #596980;
+    }
 
     .menu-link {
         display: block;
@@ -117,7 +115,7 @@
         font-size: 12px;
     }
 
-    /* モーダルスタイル */
+    /* モーダル */
     .modal {
         display: none;
         position: fixed;
@@ -151,7 +149,6 @@
         color: #999;
     }
 
-    /* モーダル表示中は背景スクロールを禁止 */
     body.modal-open {
         overflow: hidden;
         position: fixed;
@@ -164,6 +161,7 @@
 {% block content %}
 <div class="detail-container">
 
+    <!-- 商品画像 -->
     <div class="swiper mySwiper">
         <div class="swiper-wrapper">
 
@@ -190,30 +188,23 @@
         <div class="swiper-pagination"></div>
     </div>
 
+    <!-- 商品情報 -->
     <div class="info-wrapper">
         <div class="brand">{{ item.brand_name }}</div>
         <div class="item-name">{{ item.item_name }}</div>
 
         <!-- 商品タグ表示 -->
         {% if item.kokkaku or item.personal_color or item.style or item.free_tags_list %}
-        <div class="item-tags">
-
-            {% if item.kokkaku %}
-            <span class="item-tag">{{ item.kokkaku }}</span>
-            {% endif %}
-
-            {% if item.personal_color %}
-            <span class="item-tag">{{ item.personal_color }}</span>
-            {% endif %}
-
-            {% if item.style %}
-            <span class="item-tag">{{ item.style }}</span>
-            {% endif %}
-
+        <div
+            class="item-tags"
+            id="item-tags"
+            data-kokkaku="{{ item.kokkaku|default:'' }}"
+            data-personal-color="{{ item.personal_color|default:'' }}"
+            data-style="{{ item.style|default:'' }}"
+        >
             {% for tag in item.free_tags_list %}
             <span class="item-tag">{{ tag }}</span>
             {% endfor %}
-
         </div>
         {% endif %}
 
@@ -231,39 +222,41 @@
         </div>
     </div>
 
+    <!-- 検討リスト -->
     {% if not user.is_staff %}
-<form id="add-to-list-form" action="{% url 'closet:add_to_consideration' item.id %}" method="POST">
-    {% csrf_token %}
+    <form id="add-to-list-form" action="{% url 'closet:add_to_consideration' item.id %}" method="POST">
+        {% csrf_token %}
 
-    <div class="selection-grid">
-        <div>
-            <small>サイズ</small><br>
-            <select name="size">
-                <option>S</option>
-                <option>M</option>
-            </select>
+        <div class="selection-grid">
+            <div>
+                <small>サイズ</small><br>
+                <select name="size">
+                    <option>S</option>
+                    <option>M</option>
+                </select>
+            </div>
+
+            <div>
+                <small>カラー</small><br>
+                <select name="color">
+                    <option>ブラック</option>
+                </select>
+            </div>
+
+            <div>
+                <small>個数</small><br>
+                <select name="quantity">
+                    <option>1</option>
+                    <option>2</option>
+                </select>
+            </div>
         </div>
 
-        <div>
-            <small>カラー</small><br>
-            <select name="color">
-                <option>ブラック</option>
-            </select>
-        </div>
-
-        <div>
-            <small>個数</small><br>
-            <select name="quantity">
-                <option>1</option>
-                <option>2</option>
-            </select>
-        </div>
-    </div>
-
-    <button type="submit" class="add-to-cart-btn">検討リストに追加</button>
-</form>
-{% endif %}
-        
+        <button type="submit" class="add-to-cart-btn">
+            検討リストに追加
+        </button>
+    </form>
+    {% endif %}
 
     <a id="open-modal" class="menu-link">素材、サイズ詳細 &gt;</a>
     <a id="open-desc" class="menu-link">アイテム説明 &gt;</a>
@@ -310,6 +303,33 @@
 <script>
 document.addEventListener("DOMContentLoaded", () => {
 
+    // 商品タグをカンマで分割して個別表示
+    const itemTags = document.getElementById("item-tags");
+
+    if (itemTags) {
+        const tagGroups = [
+            itemTags.dataset.kokkaku,
+            itemTags.dataset.personalColor,
+            itemTags.dataset.style
+        ];
+
+        const fragment = document.createDocumentFragment();
+
+        tagGroups.forEach(group => {
+            group.split(",")
+                .map(tag => tag.trim())
+                .filter(tag => tag !== "")
+                .forEach(tag => {
+                    const span = document.createElement("span");
+                    span.className = "item-tag";
+                    span.textContent = tag;
+                    fragment.appendChild(span);
+                });
+        });
+
+        itemTags.prepend(fragment);
+    }
+
     // Swiper
     new Swiper(".mySwiper", {
         pagination: {
@@ -317,7 +337,6 @@ document.addEventListener("DOMContentLoaded", () => {
         },
         loop: true
     });
-
 
     // モーダル
     let scrollPosition = 0;
@@ -331,7 +350,6 @@ document.addEventListener("DOMContentLoaded", () => {
         modal.style.display = "block";
     }
 
-
     function closeModal(modal) {
         modal.style.display = "none";
 
@@ -341,7 +359,6 @@ document.addEventListener("DOMContentLoaded", () => {
         window.scrollTo(0, scrollPosition);
     }
 
-
     function setupModal(triggerId, modalId, closeId) {
         const trigger = document.getElementById(triggerId);
         const modal = document.getElementById(modalId);
@@ -349,18 +366,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!trigger || !modal || !close) return;
 
-        // モーダルを開く
         trigger.onclick = (e) => {
             e.preventDefault();
             openModal(modal);
         };
 
-        // ×ボタンで閉じる
         close.onclick = () => {
             closeModal(modal);
         };
 
-        // モーダルの外側をクリックして閉じる
         modal.onclick = (e) => {
             if (e.target === modal) {
                 closeModal(modal);
@@ -368,12 +382,9 @@ document.addEventListener("DOMContentLoaded", () => {
         };
     }
 
-
-    // 3種類のモーダルを設定
     setupModal("open-modal", "detail-modal", "close-btn");
     setupModal("open-desc", "description-modal", "close-description");
     setupModal("open-ship", "shipping-modal", "close-shipping");
-
 
     // お気に入り
     const heartBtn = document.getElementById("heart-btn");
@@ -381,24 +392,26 @@ document.addEventListener("DOMContentLoaded", () => {
     if (heartBtn) {
         heartBtn.addEventListener("click", function () {
 
-            const csrfToken =
-                document.querySelector("[name=csrfmiddlewaretoken]").value;
+            const csrfInput = document.querySelector("[name=csrfmiddlewaretoken]");
+
+            if (!csrfInput) {
+                console.error("CSRF token not found");
+                return;
+            }
 
             fetch("{% url 'closet:toggle_favorite' item.id %}", {
                 method: "POST",
                 headers: {
-                    "X-CSRFToken": csrfToken,
+                    "X-CSRFToken": csrfInput.value,
                     "Content-Type": "application/json"
                 }
             })
-
             .then(response => {
                 if (!response.ok) {
                     throw new Error("Network response was not ok");
                 }
                 return response.json();
             })
-
             .then(data => {
                 if (data.is_favorite) {
                     this.classList.add("is-active");
@@ -408,17 +421,16 @@ document.addEventListener("DOMContentLoaded", () => {
                     this.querySelector("i").className = "fa-regular fa-heart";
                 }
             })
-
             .catch(error => {
                 console.error("Fetch error:", error);
             });
-
         });
     }
 
 });
 </script>
 {% endblock %}
+
 
 {% block bottom_nav %}
     {% if user.is_staff %}
