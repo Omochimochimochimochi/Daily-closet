@@ -60,13 +60,53 @@ class Item(models.Model):
     def __str__(self):
         return self.item_name
 
+    
     @property
     def free_tags_list(self):
-        """free_tags（カンマ区切り文字列）を編集画面でチップ表示するためのリストに変換する"""
+        """自由記入タグをリストに変換"""
         if not self.free_tags:
             return []
-        return [t.strip() for t in self.free_tags.split(',') if t.strip()]
-    
+
+        return [
+            tag.strip()
+            for tag in self.free_tags.split(',')
+            if tag.strip()
+        ]
+
+    @property
+    def display_tags(self):
+        """商品タグを統合し、分割・重複除去して表示する"""
+        import re
+
+        all_tags = [
+            self.kokkaku,
+            self.personal_color,
+            self.style,
+            self.free_tags,
+        ]
+
+        unique_tags = []
+        seen = set()
+
+        for value in all_tags:
+            if not value:
+                continue
+
+            for tag in re.split(r'[,、・]', str(value)):
+                tag = tag.strip().lstrip('#').strip()
+
+                if not tag:
+                    continue
+
+                # 空白や大文字小文字の違いを除いて重複判定
+                key = re.sub(r'\s+', '', tag).casefold()
+
+                if key not in seen:
+                    seen.add(key)
+                    unique_tags.append(tag)
+
+        return unique_tags
+
  
 # 3. 追加画像
 class ItemAdditionalImage(models.Model):

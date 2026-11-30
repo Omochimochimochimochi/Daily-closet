@@ -16,7 +16,7 @@
 
     .swiper {
         width: 100%;
-        aspect-ratio: 1/1;
+        aspect-ratio: 1 / 1;
     }
 
     .swiper-slide img {
@@ -193,20 +193,15 @@
         <div class="brand">{{ item.brand_name }}</div>
         <div class="item-name">{{ item.item_name }}</div>
 
-        <!-- 商品タグ表示 -->
-        {% if item.kokkaku or item.personal_color or item.style or item.free_tags_list %}
-        <div
-            class="item-tags"
-            id="item-tags"
-            data-kokkaku="{{ item.kokkaku|default:'' }}"
-            data-personal-color="{{ item.personal_color|default:'' }}"
-            data-style="{{ item.style|default:'' }}"
-        >
-            {% for tag in item.free_tags_list %}
-            <span class="item-tag">{{ tag }}</span>
-            {% endfor %}
-        </div>
-        {% endif %}
+        
+<!-- 商品タグ表示 -->
+{% if item.display_tags %}
+<div class="item-tags" id="item-tags">
+    {% for tag in item.display_tags %}
+        <span class="item-tag">{{ tag }}</span>
+    {% endfor %}
+</div>
+{% endif %}
 
         <div class="price-heart-row">
             <div class="price">¥{{ item.price|intcomma }}</div>
@@ -303,32 +298,52 @@
 <script>
 document.addEventListener("DOMContentLoaded", () => {
 
-    // 商品タグをカンマで分割して個別表示
-    const itemTags = document.getElementById("item-tags");
 
-    if (itemTags) {
-        const tagGroups = [
-            itemTags.dataset.kokkaku,
-            itemTags.dataset.personalColor,
-            itemTags.dataset.style
-        ];
+        const uniqueTags = new Map();
 
-        const fragment = document.createDocumentFragment();
+        // タグを分割して登録する関数
+        function addTags(value) {
+            if (!value) return;
 
-        tagGroups.forEach(group => {
-            group.split(",")
-                .map(tag => tag.trim())
+            value.split(/[,、・]/)
+                .map(tag => tag.trim().replace(/^#+/, "").trim())
                 .filter(tag => tag !== "")
                 .forEach(tag => {
-                    const span = document.createElement("span");
-                    span.className = "item-tag";
-                    span.textContent = tag;
-                    fragment.appendChild(span);
+                    // 前後の空白を除去して重複を判定
+                    const key = tag.replace(/\s+/g, "").toLowerCase();
+
+                    if (!uniqueTags.has(key)) {
+                        uniqueTags.set(key, tag);
+                    }
                 });
+        }
+
+        // 骨格タイプ
+        addTags(itemTags.dataset.kokkaku);
+
+        // パーソナルカラー
+        addTags(itemTags.dataset.personalColor);
+
+        // スタイル
+        addTags(itemTags.dataset.style);
+
+        // 自由記入タグ
+        itemTags.querySelectorAll(".item-tag").forEach(tag => {
+            addTags(tag.textContent);
         });
 
-        itemTags.prepend(fragment);
+        // 既存のタグをクリア
+        itemTags.innerHTML = "";
+
+        // 重複を除いてタグを表示
+        uniqueTags.forEach(tag => {
+            const span = document.createElement("span");
+            span.className = "item-tag";
+            span.textContent = tag;
+            itemTags.appendChild(span);
+        });
     }
+
 
     // Swiper
     new Swiper(".mySwiper", {
@@ -337,6 +352,7 @@ document.addEventListener("DOMContentLoaded", () => {
         },
         loop: true
     });
+
 
     // モーダル
     let scrollPosition = 0;
@@ -385,6 +401,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setupModal("open-modal", "detail-modal", "close-btn");
     setupModal("open-desc", "description-modal", "close-description");
     setupModal("open-ship", "shipping-modal", "close-shipping");
+
 
     // お気に入り
     const heartBtn = document.getElementById("heart-btn");
