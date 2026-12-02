@@ -292,60 +292,15 @@
 {% endblock %}
 
 
+
+
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
 <script>
 document.addEventListener("DOMContentLoaded", () => {
 
-
-        const uniqueTags = new Map();
-
-        // タグを分割して登録する関数
-        function addTags(value) {
-            if (!value) return;
-
-            value.split(/[,、・]/)
-                .map(tag => tag.trim().replace(/^#+/, "").trim())
-                .filter(tag => tag !== "")
-                .forEach(tag => {
-                    // 前後の空白を除去して重複を判定
-                    const key = tag.replace(/\s+/g, "").toLowerCase();
-
-                    if (!uniqueTags.has(key)) {
-                        uniqueTags.set(key, tag);
-                    }
-                });
-        }
-
-        // 骨格タイプ
-        addTags(itemTags.dataset.kokkaku);
-
-        // パーソナルカラー
-        addTags(itemTags.dataset.personalColor);
-
-        // スタイル
-        addTags(itemTags.dataset.style);
-
-        // 自由記入タグ
-        itemTags.querySelectorAll(".item-tag").forEach(tag => {
-            addTags(tag.textContent);
-        });
-
-        // 既存のタグをクリア
-        itemTags.innerHTML = "";
-
-        // 重複を除いてタグを表示
-        uniqueTags.forEach(tag => {
-            const span = document.createElement("span");
-            span.className = "item-tag";
-            span.textContent = tag;
-            itemTags.appendChild(span);
-        });
-    }
-
-
-    // Swiper
+    // 商品画像のスライド
     new Swiper(".mySwiper", {
         pagination: {
             el: ".swiper-pagination"
@@ -353,25 +308,20 @@ document.addEventListener("DOMContentLoaded", () => {
         loop: true
     });
 
-
     // モーダル
     let scrollPosition = 0;
 
     function openModal(modal) {
         scrollPosition = window.scrollY;
-
         document.body.classList.add("modal-open");
         document.body.style.top = `-${scrollPosition}px`;
-
         modal.style.display = "block";
     }
 
     function closeModal(modal) {
         modal.style.display = "none";
-
         document.body.classList.remove("modal-open");
         document.body.style.top = "";
-
         window.scrollTo(0, scrollPosition);
     }
 
@@ -402,14 +352,15 @@ document.addEventListener("DOMContentLoaded", () => {
     setupModal("open-desc", "description-modal", "close-description");
     setupModal("open-ship", "shipping-modal", "close-shipping");
 
-
     // お気に入り
     const heartBtn = document.getElementById("heart-btn");
 
     if (heartBtn) {
         heartBtn.addEventListener("click", function () {
 
-            const csrfInput = document.querySelector("[name=csrfmiddlewaretoken]");
+            const csrfInput = document.querySelector(
+                "#add-to-list-form [name=csrfmiddlewaretoken]"
+            );
 
             if (!csrfInput) {
                 console.error("CSRF token not found");
@@ -418,14 +369,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
             fetch("{% url 'closet:toggle_favorite' item.id %}", {
                 method: "POST",
+                credentials: "same-origin",
                 headers: {
                     "X-CSRFToken": csrfInput.value,
-                    "Content-Type": "application/json"
+                    "X-Requested-With": "XMLHttpRequest"
                 }
             })
             .then(response => {
                 if (!response.ok) {
-                    throw new Error("Network response was not ok");
+                    throw new Error("お気に入り登録に失敗しました: " + response.status);
                 }
                 return response.json();
             })
@@ -439,7 +391,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             })
             .catch(error => {
-                console.error("Fetch error:", error);
+                console.error("お気に入りエラー:", error);
+                alert("お気に入りの登録に失敗しました。");
             });
         });
     }
@@ -447,6 +400,8 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 {% endblock %}
+
+
 
 
 {% block bottom_nav %}
