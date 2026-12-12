@@ -112,146 +112,157 @@
 </div>
 
 <style>
-    .signup-container {
-        max-width: 300px;
-        margin: 30px auto;
-        padding: 20px;
-        text-align: center;
-    }
+.signup-container {
+    max-width: 300px;
+    margin: 30px auto;
+    padding: 20px;
+    text-align: center;
+}
 
-    .signup-container h2 {
-        margin-bottom: 30px;
-    }
+.signup-container h2 {
+    margin-bottom: 30px;
+}
 
-    .signup-errors {
-        color: red;
-        margin-bottom: 15px;
-    }
+.signup-errors {
+    color: red;
+    margin-bottom: 15px;
+}
 
-    .signup-errors p {
-        margin: 5px 0;
-    }
+.signup-errors p {
+    margin: 5px 0;
+}
 
-    .form-group {
-        margin-bottom: 20px;
-        text-align: left;
-    }
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
 
-    .form-group label {
-        display: block;
-        margin-bottom: 6px;
-        text-align: center;
-    }
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    text-align: center;
+}
 
-    .form-group input {
-        width: 100%;
-        padding: 9px;
-        box-sizing: border-box;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-    }
+.form-group input {
+    width: 100%;
+    padding: 9px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
 
-    .input-container {
-        position: relative;
-        width: 100%;
-    }
+.input-container {
+    position: relative;
+    width: 100%;
+}
 
-    .input-container input {
-        padding-right: 40px;
-    }
+.input-container input {
+    padding-right: 40px;
+}
 
-    /* 目のアイコンボタン */
-    .toggle-icon {
-        position: absolute;
-        right: 8px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 28px;
-        height: 28px;
-        padding: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: transparent;
-        border: none;
-        cursor: pointer;
-    }
+/* 目のアイコンボタン */
+.toggle-icon {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
 
-    /* 自然な目の形 */
-    .eye-icon {
-        position: relative;
-        width: 17px;
-        height: 12px;
-        border: 1.5px solid #666;
-        border-radius: 50% 50% 50% 50% / 60% 60% 60% 60%;
-        box-sizing: border-box;
-    }
+/* 目の形 */
+.eye-icon {
+    position: relative;
+    width: 17px;
+    height: 12px;
+    border: 1.5px solid #666;
+    border-radius: 50% 50% 50% 50% / 60% 60% 60% 60%;
+    box-sizing: border-box;
+}
 
-    /* 黒目 */
-    .eye-icon::after {
-        content: "";
-        position: absolute;
-        width: 5px;
-        height: 5px;
-        border: 1.5px solid #666;
-        border-radius: 50%;
-        top: 2px;
-        left: 4.5px;
-        box-sizing: border-box;
-    }
+/* 黒目 */
+.eye-icon::after {
+    content: "";
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border: 1.5px solid #666;
+    border-radius: 50%;
+    top: 2px;
+    left: 4.5px;
+    box-sizing: border-box;
+}
 
-    /* 非表示のときだけ斜線 */
-    .toggle-icon.is-hidden .eye-icon::before {
-        content: "";
-        position: absolute;
-        width: 22px;
-        height: 1.5px;
-        background: #666;
-        top: 4px;
-        left: -4px;
-        transform: rotate(-35deg);
-        z-index: 1;
-    }
+/* 非表示のときだけ斜線 */
+.toggle-icon.is-hidden .eye-icon::before {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 1.5px;
+    background: #666;
+    top: 4px;
+    left: -4px;
+    transform: rotate(-35deg);
+    z-index: 1;
+}
 
-    .password-note {
-        margin: 5px 0 0;
-        font-size: 11px;
-        color: #666;
-        text-align: center;
-    }
+/* パスワード案内 */
+.password-note {
+    margin: 5px 0 0;
+    font-size: 11px;
+    color: #666;
+    text-align: center;
+}
 
+/* 登録ボタン */
 .signup-button {
-    width: 130px;
-    padding: 10px;
-    margin-top: 10px;
+    display: block;
+    width: 270px;
+    max-width: 100%;
+    padding: 14px;
+    margin: 10px auto 0;
     background: #a0c4ff;
     color: #fff;
     border: none;
     border-radius: 10px;
     cursor: pointer;
+    font-size: 18px;
     font-weight: bold;
+    box-sizing: border-box;
 }
 
-    .login-link {
-        margin-top: 20px;
-        font-size: 14px;
-    }
+.signup-button:hover {
+    background: #8bb5f5;
+}
+
+/* ログインリンク */
+.login-link {
+    margin-top: 20px;
+    font-size: 14px;
+}
 </style>
 
 <script>
-    function togglePassword(inputId, button) {
-        const input = document.getElementById(inputId);
-        const isHidden = input.type === "password";
+function togglePassword(inputId, button) {
+    const input = document.getElementById(inputId);
+    const isHidden = input.type === "password";
 
-        input.type = isHidden ? "text" : "password";
+    input.type = isHidden ? "text" : "password";
 
-        button.classList.toggle("is-hidden", !isHidden);
-        button.setAttribute("aria-pressed", String(isHidden));
-        button.setAttribute(
-            "aria-label",
-            isHidden ? "パスワードを隠す" : "パスワードを表示"
-        );
-    }
+    button.classList.toggle("is-hidden", !isHidden);
+    button.setAttribute("aria-pressed", String(isHidden));
+    button.setAttribute(
+        "aria-label",
+        isHidden ? "パスワードを隠す" : "パスワードを表示"
+    );
+}
 </script>
 
 {% endblock %}
