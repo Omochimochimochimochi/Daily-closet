@@ -50,11 +50,11 @@ path(
     auth_views.PasswordResetView.as_view(
         template_name='closet/password_reset.html',
         email_template_name='closet/password_reset_email.html',
+        subject_template_name='closet/password_reset_subject.txt',
         success_url='/DailyCloset/password-reset/done/'
     ),
     name='password_reset'
 ),
-
 path(
     'password-reset/done/',
     auth_views.PasswordResetDoneView.as_view(

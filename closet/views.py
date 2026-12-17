@@ -1,3 +1,4 @@
+
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.shortcuts import render, redirect, get_object_or_404
@@ -36,8 +37,6 @@ def top(request):
     return render(request, 'closet/top.html')
 
 
-
-
 def login_view(request):
     if request.method == 'POST':
         email = request.POST.get('email', '').strip()
@@ -68,7 +67,6 @@ def signup(request):
         password = request.POST.get('password', '')
         password_confirm = request.POST.get('password_confirm', '')
 
-        # 必須項目の確認
         if not email or not username or not password or not password_confirm:
             return render(
                 request,
@@ -76,15 +74,13 @@ def signup(request):
                 {'error': ['すべての項目を入力してください。']}
             )
 
-        # メールアドレスの重複確認
         if User.objects.filter(email__iexact=email).exists():
             return render(
                 request,
                 'signup.html',
-               {'error': ['このメールアドレスはすでに登録されています。']}
+                {'error': ['このメールアドレスはすでに登録されています。']}
             )
 
-        # ユーザー名の重複確認
         if User.objects.filter(username=username).exists():
             return render(
                 request,
@@ -92,7 +88,6 @@ def signup(request):
                 {'error': ['このユーザー名はすでに使用されています。']}
             )
 
-        # パスワードの一致確認
         if password != password_confirm:
             return render(
                 request,
@@ -100,7 +95,6 @@ def signup(request):
                 {'error': ['パスワードが一致しません。']}
             )
 
-        # Djangoのパスワード要件を確認
         try:
             validate_password(
                 password,
@@ -113,19 +107,15 @@ def signup(request):
                 {'error': e.messages}
             )
 
-        # ユーザーを作成
         user = User.objects.create_user(
             username=username,
             email=email,
             password=password
         )
 
-        # 登録したユーザーを自動ログインさせる
         login(request, user)
 
         return redirect('closet:signup_complete')
-
-
 
     return render(request, 'signup.html')
 
@@ -134,10 +124,10 @@ def signup_complete(request):
     return render(request, 'closet/signup_complete.html')
 
 
-
 def logout_view(request):
     logout(request)
     return redirect('closet:top')
+
 
 def item_search(request):
     trending_tags = [
@@ -165,6 +155,7 @@ def item_search(request):
 # --- 詳細・検索・お気に入り ---
 def item_detail(request, pk):
     item = get_object_or_404(Item, pk=pk)
+
     is_favorite = Favorite.objects.filter(
         user=request.user,
         item=item
@@ -180,11 +171,9 @@ def item_detail(request, pk):
     )
 
 
-
 def search_results(request):
     items = Item.objects.filter(is_published=True)
 
-    # チェックされたタグを取得して、空白や + で分割
     tags = request.GET.getlist("tag")
     tags = [
         word.strip()
@@ -195,7 +184,6 @@ def search_results(request):
 
     category = request.GET.get("category", "").strip()
 
-    # 選択されたタグを1つずつ検索（すべての条件に一致）
     for tag in tags:
         items = items.filter(
             Q(item_name__icontains=tag) |
@@ -208,14 +196,11 @@ def search_results(request):
             Q(free_tags__icontains=tag)
         )
 
-    # カテゴリーで絞り込み
     if category:
         items = items.filter(category=category)
 
-    # 新しい順
     items = items.order_by("-id")
 
-    # 10件ずつ表示
     paginator = Paginator(items, 10)
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
@@ -226,6 +211,7 @@ def search_results(request):
         "tags": tags,
         "category": category,
     })
+
 
 @login_required
 @user_only
@@ -421,32 +407,48 @@ def purchase_complete(request):
 
 
 # --- その他：管理者機能 ---
+
+# 新規アイテム登録
 @staff_member_required
 def item_register(request):
     if request.method == 'POST':
-        name = request.POST.get('name')
-        price_text = request.POST.get('price')
+        name = request.POST.get('name', '').strip()
+        price_text = request.POST.get('price', '').strip()
         image = request.FILES.get('image')
 
+        errors = []
+
         if not name:
-            messages.error(request, "商品名を入力してください")
-            return redirect('closet:item_register')
+            errors.append("商品名を入力してください。")
 
         if not price_text:
-            messages.error(request, "価格を入力してください")
-            return render(request, 'closet/item_register.html')
+            errors.append("価格を入力してください。")
+            price = None
+        else:
+            try:
+                price = int(price_text)
+            except ValueError:
+                price = None
+                errors.append("価格は数字で入力してください。")
 
         if not image:
-            messages.error(request, "商品画像を登録してください")
-            return render(request, 'closet/item_register.html')
+            errors.append("商品画像を登録してください。")
 
-        try:
-            price = int(price_text)
-        except ValueError:
-            messages.error(request, "価格は数字で入力してください")
-            return render(request, 'closet/item_register.html')
+        if errors:
+            for error in errors:
+                messages.error(request, error)
 
-        # ここから通常保存処理
+            return render(
+                request,
+                'closet/item_register.html',
+                {
+                    'form_data': request.POST,
+                    'selected_kokkaku': request.POST.getlist('kokkaku'),
+                    'selected_personal_color': request.POST.getlist('personal_color'),
+                    'selected_style': request.POST.getlist('style'),
+                }
+            )
+
         kokkaku_value = ','.join(request.POST.getlist('kokkaku'))
         personal_color_value = ','.join(
             request.POST.getlist('personal_color')
@@ -454,37 +456,33 @@ def item_register(request):
         style_value = ','.join(request.POST.getlist('style'))
         free_tags_value = request.POST.get('free_tags', '')
 
-        print("personal_color =", personal_color_value)
-
-        item = Item.objects.create(
-            item_name=name,
-            brand_name=request.POST.get('brand'),
-            price=price,
-            color=request.POST.get('color'),
-            image=image,
-            category=request.POST.get("category"),
-            description=request.POST.get('description', ''),
-            details_text=request.POST.get('details_text', ''),
-            detail_image=request.FILES.get('detail_image'),
-            free_tags=free_tags_value,
-            personal_color=personal_color_value,
-            style=style_value,
-            kokkaku=kokkaku_value,
-        )
-
-        print("保存カテゴリ:", item.category)
-
-        # 追加詳細画像を複数保存
-        for image_file in request.FILES.getlist('additional_images'):
-            ItemAdditionalImage.objects.create(
-                item=item,
-                image=image_file,
-                image_type=1,
+        with transaction.atomic():
+            item = Item.objects.create(
+                item_name=name,
+                brand_name=request.POST.get('brand', ''),
+                price=price,
+                color=request.POST.get('color', ''),
+                image=image,
+                category=request.POST.get('category', ''),
+                description=request.POST.get('description', ''),
+                details_text=request.POST.get('details_text', ''),
+                detail_image=request.FILES.get('detail_image'),
+                free_tags=free_tags_value,
+                personal_color=personal_color_value,
+                style=style_value,
+                kokkaku=kokkaku_value,
             )
 
+            for image_file in request.FILES.getlist('additional_images'):
+                ItemAdditionalImage.objects.create(
+                    item=item,
+                    image=image_file,
+                    image_type=1,
+                )
+
+        messages.success(request, 'アイテムを登録しました。')
         return redirect('closet:inventory_manage')
 
-    # GETの場合は新規登録画面を表示
     return render(request, 'closet/item_register.html')
 
 
@@ -513,18 +511,15 @@ def update_publish_status(request, item_id):
     item = get_object_or_404(Item, id=item_id)
 
     item.is_published = request.POST.get('is_published') == 'true'
-    print("保存する値:", item.is_published)
-
     item.save()
 
     item.refresh_from_db()
-    print("DBの値:", item.is_published)
 
     return JsonResponse({
-    'status': 'success',
-    'is_published': item.is_published,
-    'message': '公開設定を変更しました。'
-})
+        'status': 'success',
+        'is_published': item.is_published,
+        'message': '公開設定を変更しました。'
+    })
 
 
 def admin_login(request):
@@ -586,8 +581,6 @@ def admin_item_list(request):
             'item_count': items.count(),
         }
     )
-
-
 
 
 @login_required
@@ -693,6 +686,7 @@ def mypage(request):
     )
 
 
+# アイテム編集
 @staff_member_required
 def item_edit(request, pk):
     item = get_object_or_404(
@@ -701,101 +695,89 @@ def item_edit(request, pk):
     )
 
     if request.method == 'POST':
+        name = request.POST.get('name', '').strip()
+        price_text = request.POST.get('price', '').strip()
 
-        name = request.POST.get('name')
-        price_text = request.POST.get('price')
+        errors = []
 
         if not name:
-            messages.error(
-                request,
-                "商品名を入力してください"
-            )
-            return redirect(
-                'closet:item_edit',
-                pk=item.pk
-            )
+            errors.append("商品名を入力してください。")
 
         if not price_text:
-            messages.error(
+            errors.append("価格を入力してください。")
+            price = None
+        else:
+            try:
+                price = int(price_text)
+            except ValueError:
+                price = None
+                errors.append("価格は数字で入力してください。")
+
+        if errors:
+            for error in errors:
+                messages.error(request, error)
+
+            return render(
                 request,
-                "価格を入力してください"
-            )
-            return redirect(
-                'closet:item_edit',
-                pk=item.pk
-            )
-
-        try:
-            price = int(price_text)
-        except ValueError:
-            messages.error(
-                request,
-                "価格は数字で入力してください"
-            )
-            return redirect(
-                'closet:item_edit',
-                pk=item.pk
+                'closet/item_edit.html',
+                {
+                    'item': item,
+                    'form_data': request.POST,
+                    'selected_kokkaku': request.POST.getlist('kokkaku'),
+                    'selected_personal_color': request.POST.getlist('personal_color'),
+                    'selected_style': request.POST.getlist('style'),
+                }
             )
 
-        item.item_name = name
-        item.brand_name = request.POST.get('brand')
-        item.price = price
-        item.color = request.POST.get('color')
-        item.description = request.POST.get('description', '')
-        item.details_text = request.POST.get('details_text', '')
-        item.category = request.POST.get("category")
+        with transaction.atomic():
+            item.item_name = name
+            item.brand_name = request.POST.get('brand', '')
+            item.price = price
+            item.color = request.POST.get('color', '')
+            item.description = request.POST.get('description', '')
+            item.details_text = request.POST.get('details_text', '')
+            item.category = request.POST.get('category', '')
 
-        item.kokkaku = ','.join(
-            request.POST.getlist('kokkaku')
-        )
-        item.personal_color = ','.join(
-            request.POST.getlist('personal_color')
-        )
-        item.style = ','.join(
-            request.POST.getlist('style')
-        )
-        item.free_tags = request.POST.get(
-            'free_tags',
-            ''
-        )
-
-        if request.FILES.get('image'):
-            item.image = request.FILES.get('image')
-
-        if request.FILES.get('detail_image'):
-            item.detail_image = request.FILES.get(
-                'detail_image'
+            item.kokkaku = ','.join(
+                request.POST.getlist('kokkaku')
             )
-
-        # アイテム情報を保存
-        item.save()
-
-        # 詳細画像追加
-        for image_file in request.FILES.getlist(
-            'additional_images'
-        ):
-            ItemAdditionalImage.objects.create(
-                item=item,
-                image=image_file,
-                image_type=1,
+            item.personal_color = ','.join(
+                request.POST.getlist('personal_color')
             )
+            item.style = ','.join(
+                request.POST.getlist('style')
+            )
+            item.free_tags = request.POST.get('free_tags', '')
 
-        # 保存完了メッセージ
+            if request.FILES.get('image'):
+                item.image = request.FILES.get('image')
+
+            if request.FILES.get('detail_image'):
+                item.detail_image = request.FILES.get('detail_image')
+
+            item.save()
+
+            for image_file in request.FILES.getlist('additional_images'):
+                ItemAdditionalImage.objects.create(
+                    item=item,
+                    image=image_file,
+                    image_type=1,
+                )
+
         messages.success(
             request,
             'アイテム情報を更新しました。'
         )
 
-        return redirect(
-            'closet:inventory_manage'
-        )
+        return redirect('closet:inventory_manage')
 
-    # GETの場合は編集画面を表示
     return render(
         request,
         'closet/item_edit.html',
         {'item': item}
     )
+
+
 @login_required
 @user_only
 def username_edit(request):
@@ -825,6 +807,7 @@ def update_username(request):
 
     messages.success(request, 'ユーザー名を変更しました。')
     return redirect('closet:mypage')
+
 
 @staff_member_required
 @require_POST

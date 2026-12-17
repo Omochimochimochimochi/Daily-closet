@@ -7,7 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <style>
-        /* 基本レイアウト */
+        * { box-sizing: border-box; }
+
         body {
             font-family: sans-serif;
             background-color: #f8f9fa;
@@ -18,13 +19,12 @@
 
         .app-container {
             width: 375px;
+            max-width: 100%;
             background: white;
             min-height: 100vh;
-            padding: 20px;
+            padding: 20px 20px 100px;
             border: 1px solid #ddd;
-            box-sizing: border-box;
             position: relative;
-            padding-bottom: 100px;
         }
 
         h2 {
@@ -34,16 +34,13 @@
             font-weight: bold;
         }
 
-        /* フォーム共通 */
         .form-row {
             display: flex;
             gap: 10px;
             margin-bottom: 15px;
         }
 
-        .form-group {
-            flex: 1;
-        }
+        .form-group { flex: 1; min-width: 0; }
 
         .form-group-full {
             width: 100%;
@@ -64,7 +61,6 @@
             border: 1px solid #ccc;
             border-radius: 5px;
             font-size: 14px;
-            box-sizing: border-box;
         }
 
         textarea {
@@ -76,10 +72,27 @@
             border-radius: 5px;
             resize: none;
             font-size: 14px;
-            box-sizing: border-box;
         }
 
-        /* 画像登録枠（メイン・詳細共通） */
+        .required-mark {
+            color: red;
+            margin-left: 4px;
+        }
+
+        /* 登録画面と共通のエラー表示 */
+        .error-message {
+            color: #d9534f;
+            background: #fff0f0;
+            border: 1px solid #e5aaaa;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 12px;
+            text-align: left;
+        }
+
+        .error-message p { margin: 3px 0; }
+
         .image-preview-box {
             border: 1px solid #333;
             margin: 0 auto;
@@ -92,7 +105,12 @@
             overflow: hidden;
         }
 
-        /* 詳細画像登録 */
+        .image-preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
         .detail-add-section {
             text-align: center;
             margin-top: 20px;
@@ -109,7 +127,6 @@
             font-size: 13px;
             border-radius: 5px;
             background: white;
-            box-sizing: border-box;
         }
 
         .thumbnail-list {
@@ -126,14 +143,10 @@
             flex-shrink: 0;
         }
 
-        .thumbnail-placeholder {
+        .thumbnail-item img {
             width: 100%;
             height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #f9f9f9;
-            border: 1px solid #ddd;
+            object-fit: cover;
             border-radius: 5px;
         }
 
@@ -154,7 +167,6 @@
             z-index: 10;
         }
 
-        /* タグセクション */
         .tag-section-title {
             font-size: 13px;
             font-weight: bold;
@@ -189,11 +201,10 @@
             border-radius: 5px;
             cursor: pointer;
             font-size: 12px;
+            white-space: nowrap;
         }
 
-        .tag-checkbox {
-            display: none;
-        }
+        .tag-checkbox { display: none; }
 
         .tag-label {
             display: inline-block;
@@ -213,7 +224,6 @@
             color: #333333 !important;
         }
 
-        /* モーダル */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -225,32 +235,23 @@
             z-index: 10000;
             justify-content: center;
             align-items: center;
+            padding: 20px;
         }
 
         .modal-content {
             background: white;
             padding: 20px;
-            width: calc(100% - 40px);
+            width: 100%;
             max-width: 335px;
-            box-sizing: border-box;
             border-radius: 10px;
             margin: 0;
+            position: relative;
         }
 
-        .form-control {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            background: #fff;
-            box-sizing: border-box;
-            font-size: 15px;
-        }
-
-        .modal-content p {
-            color: black !important;
-            display: block !important;
-            font-size: 20px !important;
+        .modal-content h3 {
+            font-size: 16px;
+            margin: 15px 0;
+            text-align: center;
         }
 
         .modal-close {
@@ -262,29 +263,35 @@
             color: #999;
         }
 
-        .image-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-top: 15px;
-        }
-
-        .grid-item {
-            aspect-ratio: 1/1;
-            background: #eee;
-            cursor: pointer;
+        .modal-preview {
+            width: 100%;
+            height: 200px;
+            border: 1px solid #ccc;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
+            background: #f9f9f9;
             border-radius: 8px;
+            margin-bottom: 15px;
+            overflow: hidden;
         }
 
-        /* 写真追加ボタン：幅のはみ出しを防止 */
+        .modal-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .modal-thumbnail-list {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
         .modal-upload-label {
             display: block;
             width: 100%;
-            box-sizing: border-box;
             padding: 12px;
             background: #a0c4ff;
             color: white;
@@ -296,27 +303,26 @@
             font-weight: bold;
         }
 
+        .save-btn {
+            width: 100%;
+            background-color: #a0c4ff;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 40px;
+        }
 
-.save-btn {
-    width: 100%;
-    background-color: #a0c4ff;
-    color: white;
-    border: none;
-    padding: 15px;
-    border-radius: 5px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 40px;
-    box-sizing: border-box;
-}
+        .save-btn:hover { background: #8bb5f5; }
 
-.save-btn:hover {
-    background: #8bb5f5;
-}
+        .save-btn:disabled {
+            background: #b8c9e5;
+            cursor: not-allowed;
+        }
 
-
-        /* キャンセルボタン */
         .cancel-btn {
             display: block;
             width: 100%;
@@ -331,10 +337,8 @@
             margin-top: 10px;
             text-align: center;
             text-decoration: none;
-            box-sizing: border-box;
         }
 
-        /* 管理者メニュー */
         .footer-nav {
             position: fixed;
             bottom: 0;
@@ -347,7 +351,6 @@
             padding: 10px 0;
             background: #eee;
             border-top: 1px solid #ddd;
-            box-sizing: border-box;
             z-index: 100;
         }
 
@@ -360,329 +363,312 @@
 </head>
 
 <body>
-
 <div class="app-container">
     <h2>アイテム編集画面</h2>
 
     {% if messages %}
-        {% for message in messages %}
-            <p style="color:red;">
-                {{ message }}
-            </p>
-        {% endfor %}
+        <div class="error-message">
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        </div>
     {% endif %}
 
-    <form id="item-form" method="post" enctype="multipart/form-data" action="">
+    <form id="item-form" method="post" enctype="multipart/form-data"
+          action="" novalidate>
         {% csrf_token %}
 
         <!-- メイン画像 -->
         <div class="form-group-full">
+            <label style="text-align:center;">アイテム画像</label>
+
             <div id="main-preview"
                  class="image-preview-box"
-                 style="width: 150px; height: 180px;"
+                 style="width:150px;height:180px;"
                  onclick="openModal('main')">
-
                 {% if item.image %}
-                    <img src="{{ item.image.url }}"
-                         style="width:100%; height:100%; object-fit:cover;">
+                    <img src="{{ item.image.url }}" alt="アイテム画像">
                 {% else %}
-                    <p style="font-size: 12px; margin: 0;">アイテム画像</p>
-                    <p style="font-size:24px; margin:5px 0;">📷</p>
+                    <p style="font-size:12px;margin:0;">アイテム画像</p>
+                    <p style="font-size:24px;margin:5px 0;">📷</p>
                 {% endif %}
             </div>
 
-            <input type="file"
-                   name="image"
-                   id="main-image-input"
-                   accept="image/*"
-                   style="display:none">
+            <input type="file" name="image" id="main-image-input"
+                   accept="image/*" style="display:none">
         </div>
 
         <!-- ブランド名 -->
         <div class="form-group-full">
             <label>ブランド名</label>
-            <input type="text"
-                   name="brand"
-                   value="{{ item.brand_name }}"
-                   placeholder="例：ユニクロ">
+            <input type="text" name="brand" placeholder="例：ユニクロ"
+                   value="{% if form_data %}{{ form_data.brand }}{% else %}{{ item.brand_name }}{% endif %}">
         </div>
 
         <!-- 金額・カラー -->
         <div class="form-row">
             <div class="form-group">
-                <label>金額</label>
-                <input type="text"
-                       name="price"
-                       value="{{ item.price }}"
-                       placeholder="¥">
+                <label>金額<span class="required-mark">※必須</span></label>
+                <input type="text" name="price" placeholder="¥"
+                       value="{% if form_data %}{{ form_data.price }}{% else %}{{ item.price }}{% endif %}">
             </div>
 
             <div class="form-group">
                 <label>カラー</label>
-                <input type="text"
-                       name="color"
-                       value="{{ item.color }}"
-                       placeholder="例：White">
+                <input type="text" name="color" placeholder="例：White"
+                       value="{% if form_data %}{{ form_data.color }}{% else %}{{ item.color }}{% endif %}">
             </div>
         </div>
 
         <!-- アイテム名 -->
         <div class="form-group-full">
-            <label style="text-align:center">アイテム名</label>
-            <input type="text"
-                   name="name"
-                   value="{{ item.item_name }}"
-                   style="text-align:center"
-                   placeholder="例：デニムシャツ">
+            <label style="text-align:center;">
+                アイテム名<span class="required-mark">※必須</span>
+            </label>
+            <input type="text" name="name" style="text-align:center;"
+                   placeholder="例：デニムシャツ"
+                   value="{% if form_data %}{{ form_data.name }}{% else %}{{ item.item_name }}{% endif %}">
         </div>
 
         <!-- アイテム説明 -->
         <div class="form-group-full">
-            <label style="text-align:center">アイテム説明</label>
+            <label style="text-align:center;">アイテム説明</label>
             <textarea name="description"
-                      placeholder="説明を入力してください">{{ item.description }}</textarea>
+                      placeholder="説明を入力してください">{% if form_data %}{{ form_data.description }}{% else %}{{ item.description }}{% endif %}</textarea>
         </div>
 
         <!-- カテゴリ -->
-        <div style="margin:20px 0; text-align:center;">
+        <div style="margin:20px 0;text-align:center;">
             <label>カテゴリ</label>
-
             <select name="category"
-                    style="width:80%; max-width:320px; padding:10px 14px; border:1px solid #ccc; border-radius:8px;">
+                    style="width:80%;max-width:320px;padding:10px 14px;border:1px solid #ccc;border-radius:8px;">
+                <option value=""
+                    {% if form_data %}
+                        {% if not form_data.category %}selected{% endif %}
+                    {% elif not item.category %}selected{% endif %}>
+                    選択してください
+                </option>
 
-                <option value="">選択してください</option>
-                <option value="tops" {% if item.category == "tops" %}selected{% endif %}>トップス</option>
-                <option value="bottoms" {% if item.category == "bottoms" %}selected{% endif %}>ボトムス</option>
-                <option value="onepiece" {% if item.category == "onepiece" %}selected{% endif %}>ワンピース</option>
-                <option value="outer" {% if item.category == "outer" %}selected{% endif %}>アウター</option>
+                <option value="tops"
+                    {% if form_data %}
+                        {% if form_data.category == "tops" %}selected{% endif %}
+                    {% elif item.category == "tops" %}selected{% endif %}>
+                    トップス
+                </option>
+
+                <option value="bottoms"
+                    {% if form_data %}
+                        {% if form_data.category == "bottoms" %}selected{% endif %}
+                    {% elif item.category == "bottoms" %}selected{% endif %}>
+                    ボトムス
+                </option>
+
+                <option value="onepiece"
+                    {% if form_data %}
+                        {% if form_data.category == "onepiece" %}selected{% endif %}
+                    {% elif item.category == "onepiece" %}selected{% endif %}>
+                    ワンピース
+                </option>
+
+                <option value="outer"
+                    {% if form_data %}
+                        {% if form_data.category == "outer" %}selected{% endif %}
+                    {% elif item.category == "outer" %}selected{% endif %}>
+                    アウター
+                </option>
             </select>
         </div>
 
         <!-- アイテム詳細・詳細画像 -->
         <div class="form-group-full">
-            <label style="text-align: center;">
+            <label style="text-align:center;">
                 アイテム詳細（素材、洗濯表示など）
             </label>
 
             <textarea name="details_text"
-                      placeholder="詳細を入力してください">{{ item.details_text }}</textarea>
+                      placeholder="詳細を入力してください">{% if form_data %}{{ form_data.details_text }}{% else %}{{ item.details_text }}{% endif %}</textarea>
 
             <div id="detail-sub-preview"
                  class="image-preview-box"
-                 style="width: 100px; height: 120px; margin-top: 10px;"
+                 style="width:100px;height:120px;margin-top:10px;"
                  onclick="openModal('detail-sub')">
-
                 {% if item.detail_image %}
-                    <img src="{{ item.detail_image.url }}"
-                         style="width:100%; height:100%; object-fit:cover;">
+                    <img src="{{ item.detail_image.url }}" alt="詳細画像">
                 {% else %}
-                    <p style="font-size: 10px; margin: 0;">詳細画像</p>
-                    <p style="font-size:20px; margin:5px 0;">📷</p>
+                    <p style="font-size:10px;margin:0;">詳細画像</p>
+                    <p style="font-size:20px;margin:5px 0;">📷</p>
                 {% endif %}
             </div>
 
-            <input type="file"
-                   name="detail_image"
+            <input type="file" name="detail_image"
                    id="detail-sub-image-input"
-                   accept="image/*"
-                   style="display:none">
+                   accept="image/*" style="display:none">
         </div>
 
         <!-- 追加詳細画像 -->
         <div class="detail-add-section">
-            <p style="font-size: 11px; font-weight: bold; margin-bottom:10px;">
+            <p style="font-size:11px;font-weight:bold;margin-bottom:10px;">
                 詳細部分（ポケット、裏地など）の画像登録
             </p>
 
             <div id="thumbnail-container" class="thumbnail-list">
                 {% for img in item.additional_images.all %}
                     <div class="thumbnail-item" id="existing-img-{{ img.id }}">
-                        <img src="{{ img.image.url }}"
-                             style="width:100%; height:100%; object-fit:cover; border-radius:5px;">
-
-                        <button type="button"
-                                class="remove-btn"
-                                onclick="deleteExistingImage('{{ img.id }}')">
-                            ×
-                        </button>
+                        <img src="{{ img.image.url }}" alt="追加画像">
+                        <button type="button" class="remove-btn"
+                                onclick="deleteExistingImage('{{ img.id }}')">×</button>
                     </div>
                 {% endfor %}
             </div>
 
-            <button type="button"
-                    class="detail-add-btn"
+            <button type="button" class="detail-add-btn"
                     onclick="openModal('detail')">
                 ＋ 詳細画像を追加
             </button>
 
-            <input type="file"
-                   name="additional_images"
+            <input type="file" name="additional_images"
                    id="additional-images-input"
-                   accept="image/*"
-                   multiple
-                   style="display:none">
+                   accept="image/*" multiple style="display:none">
         </div>
 
         <!-- 自由記入タグ -->
         <label>自由記入タグ</label>
-
         <div class="free-tag-input-area">
-            <input type="text"
-                   id="free-tag-input"
-                   placeholder="#2Way">
-
-            <button type="button"
-                    class="add-tag-btn"
-                    onclick="addFreeTag()"
-                    style="white-space: nowrap;">
-                追加
-            </button>
+            <input type="text" id="free-tag-input" placeholder="#2Way">
+            <button type="button" class="add-tag-btn" onclick="addFreeTag()">追加</button>
         </div>
 
-        <div id="free-tag-list"
-             class="tag-list"
-             style="margin-bottom:20px;">
-
-            {% for t in item.free_tags_list %}
-                <span class="tag-label"
-                      style="background:#eee;"
-                      onclick="this.remove(); syncFreeTagsToHiddenInput();">
-                    #{{ t }}
-                </span>
-            {% endfor %}
+        <div id="free-tag-list" class="tag-list" style="margin-bottom:20px;">
+            {% if not form_data %}
+                {% for t in item.free_tags_list %}
+                    <span class="tag-label" style="background:#eee;"
+                          onclick="this.remove();syncFreeTagsToHiddenInput();">
+                        #{{ t }}
+                    </span>
+                {% endfor %}
+            {% endif %}
         </div>
 
-        <input type="hidden"
-               name="free_tags"
-               id="free-tags-hidden"
-               value="{{ item.free_tags }}">
+        <input type="hidden" name="free_tags" id="free-tags-hidden"
+               value="{% if form_data %}{{ form_data.free_tags }}{% else %}{{ item.free_tags }}{% endif %}">
 
         <!-- タグ選択 -->
         <p class="tag-section-title">タグ（複数選択）</p>
 
         <div class="tag-group-label">■ スタイル</div>
-
         <div class="tag-list">
             <label>
                 <input type="checkbox" name="style" value="シンプル"
                        class="tag-checkbox"
-                       {% if "シンプル" in item.style %}checked{% endif %}>
+                       {% if form_data %}
+                           {% if "シンプル" in selected_style %}checked{% endif %}
+                       {% elif "シンプル" in item.style %}checked{% endif %}>
                 <span class="tag-label">#シンプル</span>
             </label>
-
             <label>
                 <input type="checkbox" name="style" value="きれいめ"
                        class="tag-checkbox"
-                       {% if "きれいめ" in item.style %}checked{% endif %}>
+                       {% if form_data %}
+                           {% if "きれいめ" in selected_style %}checked{% endif %}
+                       {% elif "きれいめ" in item.style %}checked{% endif %}>
                 <span class="tag-label">#きれいめ</span>
             </label>
-
             <label>
                 <input type="checkbox" name="style" value="Aライン"
                        class="tag-checkbox"
-                       {% if "Aライン" in item.style %}checked{% endif %}>
+                       {% if form_data %}
+                           {% if "Aライン" in selected_style %}checked{% endif %}
+                       {% elif "Aライン" in item.style %}checked{% endif %}>
                 <span class="tag-label">#Aライン</span>
             </label>
         </div>
 
         <div class="tag-group-label">■ 骨格タイプ</div>
-
         <div class="tag-list">
             <label>
                 <input type="checkbox" name="kokkaku" value="ストレート"
                        class="tag-checkbox"
-                       {% if "ストレート" in item.kokkaku %}checked{% endif %}>
+                       {% if form_data %}
+                           {% if "ストレート" in selected_kokkaku %}checked{% endif %}
+                       {% elif "ストレート" in item.kokkaku %}checked{% endif %}>
                 <span class="tag-label">#ストレート</span>
             </label>
-
             <label>
                 <input type="checkbox" name="kokkaku" value="ウェーブ"
                        class="tag-checkbox"
-                       {% if "ウェーブ" in item.kokkaku %}checked{% endif %}>
+                       {% if form_data %}
+                           {% if "ウェーブ" in selected_kokkaku %}checked{% endif %}
+                       {% elif "ウェーブ" in item.kokkaku %}checked{% endif %}>
                 <span class="tag-label">#ウェーブ</span>
             </label>
-
             <label>
                 <input type="checkbox" name="kokkaku" value="ナチュラル"
                        class="tag-checkbox"
-                       {% if "ナチュラル" in item.kokkaku %}checked{% endif %}>
+                       {% if form_data %}
+                           {% if "ナチュラル" in selected_kokkaku %}checked{% endif %}
+                       {% elif "ナチュラル" in item.kokkaku %}checked{% endif %}>
                 <span class="tag-label">#ナチュラル</span>
             </label>
         </div>
 
         <div class="tag-group-label">■ パーソナルカラー</div>
-
         <div class="tag-list">
             <label>
                 <input type="checkbox" name="personal_color" value="イエベ"
                        class="tag-checkbox"
-                       {% if "イエベ" in item.personal_color %}checked{% endif %}>
+                       {% if form_data %}
+                           {% if "イエベ" in selected_personal_color %}checked{% endif %}
+                       {% elif "イエベ" in item.personal_color %}checked{% endif %}>
                 <span class="tag-label">#イエベ</span>
             </label>
-
             <label>
                 <input type="checkbox" name="personal_color" value="ブルベ"
                        class="tag-checkbox"
-                       {% if "ブルベ" in item.personal_color %}checked{% endif %}>
+                       {% if form_data %}
+                           {% if "ブルベ" in selected_personal_color %}checked{% endif %}
+                       {% elif "ブルベ" in item.personal_color %}checked{% endif %}>
                 <span class="tag-label">#ブルベ</span>
             </label>
-
             <label>
                 <input type="checkbox" name="personal_color" value="ニュートラル"
                        class="tag-checkbox"
-                       {% if "ニュートラル" in item.personal_color %}checked{% endif %}>
+                       {% if form_data %}
+                           {% if "ニュートラル" in selected_personal_color %}checked{% endif %}
+                       {% elif "ニュートラル" in item.personal_color %}checked{% endif %}>
                 <span class="tag-label">#ニュートラル</span>
             </label>
         </div>
 
-        <button type="submit" class="save-btn">保存</button>
+        <button type="submit" id="save-btn" class="save-btn">保存</button>
 
         <a href="{% url 'closet:inventory_manage' %}" class="cancel-btn">
             キャンセル
         </a>
-
     </form>
 </div>
 
 <!-- 画像選択モーダル -->
-<div id="image-modal"
-     class="modal-overlay"
-     onclick="closeModal()">
-
+<div id="image-modal" class="modal-overlay" onclick="closeModal()">
     <div class="modal-content" onclick="event.stopPropagation()">
-
         <span class="modal-close" onclick="closeModal()">&times;</span>
-
-        <h3 style="font-size: 16px; margin-bottom: 15px; text-align: center;">
-            カメラロール
-        </h3>
-
-        <div id="modal-main-preview"
-             style="width: 100%; height: 200px; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; background: #f9f9f9; border-radius: 8px; margin-bottom: 15px; box-sizing:border-box;">
+        <h3>カメラロール</h3>
+        <div id="modal-main-preview" class="modal-preview">
             画像を選択してください
         </div>
-
-        <div id="modal-thumbnail-list"
-             style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px;">
-        </div>
-
-        <!-- 写真追加ボタン -->
+        <div id="modal-thumbnail-list" class="modal-thumbnail-list"></div>
         <label class="modal-upload-label">
             ＋ 写真を追加
-            <input type="file"
-                   accept="image/*"
-                   style="display:none"
-                   onchange="handleImageUpload(event)">
+            <input type="file" id="modal-file-input" accept="image/*"
+                   style="display:none" onchange="handleImageUpload(event)">
         </label>
-
     </div>
 </div>
 
 <!-- 管理者メニュー -->
 <div class="footer-nav">
-    <a href="{% url 'closet:admin_menu' %}" class="nav-item">🏠</a>
-    <a href="{% url 'closet:inventory_manage' %}" class="nav-item">👗</a>
-    <a href="{% url 'closet:admin_item_list' %}" class="nav-item">📋</a>
+    <a href="{% url 'closet:admin_menu' %}">🏠</a>
+    <a href="{% url 'closet:inventory_manage' %}">👗</a>
+    <a href="{% url 'closet:admin_item_list' %}">📋</a>
 </div>
 
 <script>
@@ -692,6 +678,9 @@
     function openModal(target) {
         currentTarget = target;
         document.getElementById('image-modal').style.display = 'flex';
+        document.getElementById('modal-main-preview').innerHTML =
+            '画像を選択してください';
+        document.getElementById('modal-thumbnail-list').innerHTML = '';
     }
 
     function closeModal() {
@@ -700,18 +689,13 @@
 
     function syncAdditionalFilesToInput() {
         const dataTransfer = new DataTransfer();
-
-        additionalFiles.forEach(file => {
-            dataTransfer.items.add(file);
-        });
-
+        additionalFiles.forEach(file => dataTransfer.items.add(file));
         document.getElementById('additional-images-input').files =
             dataTransfer.files;
     }
 
     function handleImageUpload(event) {
         const file = event.target.files[0];
-
         if (!file) return;
 
         const reader = new FileReader();
@@ -720,62 +704,50 @@
             const imageUrl = e.target.result;
 
             if (currentTarget === 'main') {
-
                 document.getElementById('main-preview').innerHTML =
-                    `<img src="${imageUrl}" style="width:100%; height:100%; object-fit:cover;">`;
+                    `<img src="${imageUrl}" alt="アイテム画像">`;
 
                 const dt = new DataTransfer();
                 dt.items.add(file);
-
-                document.getElementById('main-image-input').files =
-                    dt.files;
+                document.getElementById('main-image-input').files = dt.files;
 
             } else if (currentTarget === 'detail-sub') {
-
                 document.getElementById('detail-sub-preview').innerHTML =
-                    `<img src="${imageUrl}" style="width:100%; height:100%; object-fit:cover;">`;
+                    `<img src="${imageUrl}" alt="詳細画像">`;
 
                 const dt = new DataTransfer();
                 dt.items.add(file);
-
-                document.getElementById('detail-sub-image-input').files =
-                    dt.files;
+                document.getElementById('detail-sub-image-input').files = dt.files;
 
             } else if (currentTarget === 'detail') {
-
                 additionalFiles.push(file);
                 syncAdditionalFilesToInput();
 
-                const container =
-                    document.getElementById('thumbnail-container');
-
+                const container = document.getElementById('thumbnail-container');
                 const div = document.createElement('div');
                 div.className = 'thumbnail-item';
 
-                div.innerHTML = `
-                    <img src="${imageUrl}"
-                         style="width:100%; height:100%; object-fit:cover; border-radius:5px;">
+                const img = document.createElement('img');
+                img.src = imageUrl;
 
-                    <button type="button" class="remove-btn">×</button>
-                `;
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'remove-btn';
+                removeBtn.textContent = '×';
 
-                div.querySelector('.remove-btn').onclick = function() {
-                    const idx = additionalFiles.indexOf(file);
-
-                    if (idx > -1) {
-                        additionalFiles.splice(idx, 1);
-                    }
-
+                removeBtn.onclick = function() {
+                    const index = additionalFiles.indexOf(file);
+                    if (index > -1) additionalFiles.splice(index, 1);
                     syncAdditionalFilesToInput();
                     div.remove();
                 };
 
+                div.appendChild(img);
+                div.appendChild(removeBtn);
                 container.appendChild(div);
             }
 
             closeModal();
-
-            // 同じ画像を再選択できるようにする
             event.target.value = '';
         };
 
@@ -787,24 +759,22 @@
             document.querySelectorAll('#free-tag-list .tag-label')
         ).map(el => el.innerText.replace(/^#/, ''));
 
-        document.getElementById('free-tags-hidden').value =
-            tags.join(',');
+        document.getElementById('free-tags-hidden').value = tags.join(',');
     }
 
-    function addFreeTag() {
+    function addFreeTag(valueFromRestore) {
         const input = document.getElementById('free-tag-input');
+        const value = valueFromRestore !== undefined
+            ? valueFromRestore.trim()
+            : input.value.trim();
 
-        if (!input.value.trim()) return;
+        if (!value) return;
 
         const list = document.getElementById('free-tag-list');
         const tag = document.createElement('span');
-
         tag.className = 'tag-label';
         tag.style.background = '#eee';
-
-        tag.innerText = input.value.startsWith('#')
-            ? input.value
-            : '#' + input.value;
+        tag.textContent = value.startsWith('#') ? value : '#' + value;
 
         tag.onclick = function() {
             this.remove();
@@ -813,16 +783,33 @@
 
         list.appendChild(tag);
 
-        input.value = '';
+        if (valueFromRestore === undefined) input.value = '';
         syncFreeTagsToHiddenInput();
     }
 
-    document.querySelectorAll('#free-tag-list .tag-label').forEach(
-        function(tag) {
-            tag.onclick = function() {
-                this.remove();
-                syncFreeTagsToHiddenInput();
-            };
+    function restoreFreeTags() {
+        const hidden = document.getElementById('free-tags-hidden');
+        const list = document.getElementById('free-tag-list');
+
+        if (list.querySelector('.tag-label')) {
+            syncFreeTagsToHiddenInput();
+            return;
+        }
+
+        if (hidden.value) {
+            hidden.value.split(',').forEach(tag => {
+                if (tag.trim()) addFreeTag(tag);
+            });
+        }
+    }
+
+    document.getElementById('free-tag-input').addEventListener(
+        'keydown',
+        function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                addFreeTag();
+            }
         }
     );
 
@@ -840,15 +827,31 @@
         .then(response => response.json())
         .then(data => {
             if (data.status === 'success') {
-                document.getElementById(
-                    `existing-img-${imageId}`
-                ).remove();
+                document.getElementById(`existing-img-${imageId}`).remove();
             } else {
-                alert('削除に失敗しました');
+                alert('画像の削除に失敗しました');
             }
-        });
+        })
+        .catch(() => alert('画像の削除に失敗しました'));
     }
-</script>
 
+    // 保存ボタンの連打防止
+    document.getElementById('item-form').addEventListener(
+        'submit',
+        function(event) {
+            const saveButton = document.getElementById('save-btn');
+
+            if (saveButton.disabled) {
+                event.preventDefault();
+                return;
+            }
+
+            saveButton.disabled = true;
+            saveButton.textContent = '保存中…';
+        }
+    );
+
+    restoreFreeTags();
+</script>
 </body>
 </html>
