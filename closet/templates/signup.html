@@ -18,7 +18,7 @@
         </div>
     {% endif %}
 
-    <form method="post">
+    <form method="post" id="signup-form">
         {% csrf_token %}
 
         <!-- メールアドレス -->
@@ -242,6 +242,11 @@
     background: #8bb5f5;
 }
 
+.signup-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 /* ログインリンク */
 .login-link {
     margin-top: 20px;
@@ -263,6 +268,21 @@ function togglePassword(inputId, button) {
         isHidden ? "パスワードを隠す" : "パスワードを表示"
     );
 }
+
+// 登録ボタンの二重送信防止
+document.addEventListener("DOMContentLoaded", function() {
+    const signupForm = document.getElementById("signup-form");
+
+    if (!signupForm) return;
+
+    signupForm.addEventListener("submit", function() {
+        const submitButton = signupForm.querySelector('button[type="submit"]');
+
+        if (submitButton) {
+            submitButton.disabled = true;
+        }
+    });
+});
 </script>
 
 {% endblock %}

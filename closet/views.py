@@ -9,7 +9,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.http import JsonResponse
 from .models import Item, ConsiderationItem, Favorite, PurchaseItem, ItemAdditionalImage
-from django.db import transaction
+from django.db import transaction, IntegrityError
 from django.contrib.admin.views.decorators import staff_member_required
 from django.views.decorators.http import require_POST
 from django.core.paginator import Paginator
@@ -67,6 +67,7 @@ def signup(request):
         password = request.POST.get('password', '')
         password_confirm = request.POST.get('password_confirm', '')
 
+        # 必須項目の確認
         if not email or not username or not password or not password_confirm:
             return render(
                 request,
@@ -74,6 +75,7 @@ def signup(request):
                 {'error': ['すべての項目を入力してください。']}
             )
 
+        # メールアドレスの重複確認
         if User.objects.filter(email__iexact=email).exists():
             return render(
                 request,
@@ -81,6 +83,7 @@ def signup(request):
                 {'error': ['このメールアドレスはすでに登録されています。']}
             )
 
+        # ユーザー名の重複確認
         if User.objects.filter(username=username).exists():
             return render(
                 request,
@@ -88,6 +91,7 @@ def signup(request):
                 {'error': ['このユーザー名はすでに使用されています。']}
             )
 
+        # パスワードの一致確認
         if password != password_confirm:
             return render(
                 request,
@@ -95,6 +99,7 @@ def signup(request):
                 {'error': ['パスワードが一致しません。']}
             )
 
+        # Djangoのパスワード要件を確認
         try:
             validate_password(
                 password,
@@ -107,12 +112,30 @@ def signup(request):
                 {'error': e.messages}
             )
 
-        user = User.objects.create_user(
-            username=username,
-            email=email,
-            password=password
-        )
+        # ユーザーを作成
+        try:
+            user = User.objects.create_user(
+                username=username,
+                email=email,
+                password=password
+            )
 
+        except IntegrityError:
+            # 同時送信などで重複登録になった場合
+            if User.objects.filter(username=username).exists():
+                error_message = 'このユーザー名はすでに使用されています。'
+            elif User.objects.filter(email__iexact=email).exists():
+                error_message = 'このメールアドレスはすでに登録されています。'
+            else:
+                error_message = '登録処理に失敗しました。もう一度お試しください。'
+
+            return render(
+                request,
+                'signup.html',
+                {'error': [error_message]}
+            )
+
+        # 登録したユーザーを自動ログインさせる
         login(request, user)
 
         return redirect('closet:signup_complete')

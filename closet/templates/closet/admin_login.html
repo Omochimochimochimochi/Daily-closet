@@ -137,6 +137,11 @@
         box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
 
+    .btn-login:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
     /* ログイン画面へ戻るリンク */
     .login-box a.back-link {
         display: block;
@@ -171,7 +176,7 @@
     <h1 class="login-title">Daily Closet</h1>
     <p class="login-subtitle">管理者専用ログイン画面</p>
 
-    <form method="post">
+    <form method="post" id="admin-login-form">
         {% csrf_token %}
 
         <!-- エラーメッセージ -->
@@ -243,6 +248,9 @@
 </div>
 
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // パスワード表示・非表示
     const passwordInput = document.getElementById('admin-password');
     const togglePassword = document.getElementById('toggle-password');
 
@@ -260,6 +268,19 @@
 
         this.setAttribute('aria-pressed', isHidden);
     });
+
+    // 管理者ログインボタンの二重送信防止
+    const adminLoginForm = document.getElementById('admin-login-form');
+
+    adminLoginForm.addEventListener('submit', function () {
+        const submitButton = adminLoginForm.querySelector('button[type="submit"]');
+
+        if (submitButton) {
+            submitButton.disabled = true;
+        }
+    });
+
+});
 </script>
 {% endblock %}
 

@@ -122,20 +122,23 @@
         justify-content: center;
     }
 
+    .btn-login {
+        background-color: #a0c4ff;
+        color: #fff;
+        border: none;
+        padding: 12px;
+        width: 80%;
+        font-size: 18px;
+        border-radius: 10px;
+        cursor: pointer;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
 
-.btn-login {
-    background-color: #a0c4ff;
-    color: #fff;
-    border: none;
-    padding: 12px;
-    width: 80%;
-    font-size: 18px;
-    border-radius: 10px;
-    cursor: pointer;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
+    .btn-login:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
 
     .login-links {
         margin-top: 10px;
@@ -172,16 +175,16 @@
     <!-- アプリ名 -->
     <h2 class="login-title">Daily Closet</h2>
 
-    <form method="post">
+    <form method="post" id="login-form">
         {% csrf_token %}
 
-{% if messages %}
-    <div style="color: red; margin-bottom: 20px; font-size: 14px;">
-        {% for m in messages %}
-            <div>{{ m }}</div>
-        {% endfor %}
-    </div>
-{% endif %}
+        {% if messages %}
+            <div style="color: red; margin-bottom: 20px; font-size: 14px;">
+                {% for m in messages %}
+                    <div>{{ m }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
 
         <div class="field">
             <label for="login-email">メールアドレス</label>
@@ -247,6 +250,9 @@
 </div>
 
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // パスワード表示・非表示
     const passwordInput = document.getElementById('login-password');
     const togglePassword = document.getElementById('toggle-password');
 
@@ -262,5 +268,18 @@
             isHidden ? 'パスワードを隠す' : 'パスワードを表示'
         );
     });
+
+    // ログインボタンの二重送信防止
+    const loginForm = document.getElementById('login-form');
+
+    loginForm.addEventListener('submit', function () {
+        const submitButton = loginForm.querySelector('button[type="submit"]');
+
+        if (submitButton) {
+            submitButton.disabled = true;
+        }
+    });
+
+});
 </script>
 {% endblock %}
