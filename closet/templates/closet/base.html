@@ -15,29 +15,30 @@
             display: flex;
             justify-content: center;
         }
-.bottom-nav {
-    position: fixed !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    margin: 0 auto !important;
-    transform: none !important;
 
-    width: 100% !important;
-    max-width: 375px !important;
-    box-sizing: border-box;
+        .bottom-nav {
+            position: fixed !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            margin: 0 auto !important;
+            transform: none !important;
 
-    height: calc(65px + env(safe-area-inset-bottom, 0px)) !important;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+            width: 100% !important;
+            max-width: 375px !important;
+            box-sizing: border-box;
 
-    background-color: #d3d3d3 !important;
-    z-index: 9999 !important;
-    border-top: 1px solid #bbb !important;
+            height: calc(65px + env(safe-area-inset-bottom, 0px)) !important;
+            padding-bottom: env(safe-area-inset-bottom, 0px);
 
-    display: flex !important;
-    justify-content: space-around !important;
-    align-items: center !important;
-}
+            background-color: #d3d3d3 !important;
+            z-index: 9999 !important;
+            border-top: 1px solid #bbb !important;
+
+            display: flex !important;
+            justify-content: space-around !important;
+            align-items: center !important;
+        }
 
         .app-container {
             width: 375px !important;
@@ -103,19 +104,21 @@
 
 <body>
     <div class="app-container">
-{% block global_messages %}
-    {% if messages %}
-        <div class="messages">
-            {% for message in messages %}
-                <div class="message {{ message.tags }}">
-                    {{ message }}
+
+        {% block global_messages %}
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
                 </div>
-            {% endfor %}
-        </div>
-    {% endif %}
-{% endblock %}
+            {% endif %}
+        {% endblock %}
 
         {% block content %}{% endblock %}
+
     </div>
 
     {% block bottom_nav %}
@@ -136,5 +139,47 @@
     {% endblock %}
 
     {% block extra_js %}{% endblock %}
+
+    <!-- 共通：フォーム送信中表示 -->
+    <script>
+        document.querySelectorAll('form[method="post"]').forEach(form => {
+
+            form.addEventListener('submit', () => {
+
+                // すでに送信中の場合は二重送信を防止
+                if (form.dataset.submitting === 'true') {
+                    return;
+                }
+
+                const btn = form.querySelector(
+                    'button[type="submit"], input[type="submit"]'
+                );
+
+                if (!btn) {
+                    return;
+                }
+
+                // 送信中フラグ
+                form.dataset.submitting = 'true';
+
+                // ボタンを無効化
+                btn.disabled = true;
+
+                // ボタンの表示を変更
+                if (btn.tagName === 'BUTTON') {
+                    btn.textContent = '送信中…';
+                } else {
+                    btn.value = '送信中…';
+                }
+
+                // 送信中の見た目
+                btn.style.opacity = '0.6';
+                btn.style.cursor = 'not-allowed';
+
+            });
+
+        });
+    </script>
+
 </body>
 </html>
